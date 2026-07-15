@@ -1,46 +1,12 @@
 # YSKY_WAREHOUSE
 
-Учебный ABAP-проект для подготовки к практике в IGZ (SAP warehouse automation: EWM/MFS/TM/MES).
+Kleines ABAP-Lernprojekt zur Vorbereitung auf das Praktikum bei IGZ (SAP Warehouse Automation).
 
-## Архитектура
+Simuliert die Zuordnung von Lagerpaletten zu Gewichtszonen, inklusive Validierung und Exception Handling.
 
-Пакет моделирует простой процесс приёма и зонирования палет на складе:
+## Klassen
 
-- **YCL_PALETTE** — модель данных палеты (ID, артикул, количество, вес, зона).
-  Метод `set_data` валидирует входные данные (ID не пустой, вес > 0) и
-  выбрасывает исключение `YCX_PALETTE_ERROR` при нарушении бизнес-правил.
-
-- **YCL_ZONE_CALCULATOR** — статический калькулятор зоны хранения на основе веса палеты:
-  - > 1000 кг → Schwerlastzone (зона тяжёлых грузов)
-  - > 500 кг → Normalzone
-  - иначе → Leichtzone
-
-- **YCL_WAREHOUSE_MANAGER** — управляющий класс (`cl_xco_cp_adt_simple_classrun`),
-  создаёт несколько тестовых палет, обрабатывает их через `TRY...CATCH`,
-  ловит `YCX_PALETTE_ERROR` и выводит результат в консоль (`out->write`).
-
-- **YCX_PALETTE_ERROR** — кастомное исключение (`cx_static_check`),
-  несёт текстовое сообщение об ошибке (`error_message`) и стандартный
-  механизм текстовых ID сообщений (`if_t100_message`).
-
-## Обработка ошибок
-
-Класс использует паттерн `RAISE EXCEPTION TYPE ycx_palette_error` внутри
-`YCL_PALETTE->set_data`, а `YCL_WAREHOUSE_MANAGER` перехватывает исключения
-через `TRY...CATCH ycx_palette_error INTO DATA(lx_error)` для каждой
-обрабатываемой палеты по отдельности — так один невалидный ввод не прерывает
-обработку остальных палет.
-
-## Тестовые сценарии в main()
-
-1. Валидная палета (Mineralwasser, 840.5 кг) → Schwerlastzone
-2. Валидная палета (Coca-Cola, 378.3 кг) → Leichtzone
-3. Отрицательный вес (Fanta, -840.5) → исключение "Gewicht muss groesser als 0 sein"
-4. Пустой ID палеты → исключение "Palette ID darf nicht leer sein"
-
-## Контекст
-
-Проект восстановлен после случайного удаления SAP BTP Trial аккаунта
-из-за 30-дневного окна неактивности (SAP BTP trial автоматически удаляет
-аккаунт при простое дольше 30 дней в течение 90-дневного периода триала).
-На будущее — регулярный вход в BTP Trial поставлен на напоминание.
+- `YCL_PALETTE` — Palettendaten, validiert ID und Gewicht
+- `YCL_ZONE_CALCULATOR` — berechnet Zone anhand des Gewichts (Schwerlast-/Normal-/Leichtzone)
+- `YCL_WAREHOUSE_MANAGER` — Testlauf mit mehreren Paletten (`TRY...CATCH`)
+- `YCX_PALETTE_ERROR` — Exception bei ungültigen Paletten­daten
